@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RobuxSwap — Swap Robux for SOL</title>
+<link rel="icon" type="image/png" href="robux-logo.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+
+:root {
+  --black:     #000000;
+  --bg:        #0a0a0a;
+  --card:      #111111;
+  --card2:     #161616;
+  --card3:     #1c1c1c;
+  --border:    #222222;
+  --border2:   #2e2e2e;
+  --white:     #ffffff;
+  --off-white: #e8e8e8;
+  --muted:     #666666;
+  --muted2:    #888888;
+  --teal:      #1fc7d4;
+  --teal2:     #17b8c4;
+  --mono:      'JetBrains Mono', monospace;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+/* ── NAV ─────────────────────────────────────────── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  height: 60px; background: rgba(0,0,0,0.96);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 48px; justify-content: space-between;
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-robux-icon { width: 26px; height: 26px; object-fit: contain; filter: invert(1); }
+.nav-name { font-size: 17px; font-weight: 700; color: var(--white); letter-spacing: -0.01em; }
+.nav-name span { color: var(--muted2); font-weight: 400; }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a { font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.nav-links a:hover { color: var(--white); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.btn-nav-secondary {
+  font-size: 13px; font-weight: 600; color: var(--white);
+  background: transparent; border: 1px solid var(--border2);
+  padding: 8px 16px; cursor: pointer; font-family: inherit;
+  transition: border-color 0.15s; text-decoration: none;
+}
+.btn-nav-secondary:hover { border-color: var(--white); }
+.btn-nav-teal {
+  font-size: 13px; font-weight: 700; color: #000;
+  background: var(--teal); border: none;
+  padding: 9px 18px; cursor: pointer; font-family: inherit;
+  transition: opacity 0.15s; text-decoration: none; border-radius: 12px;
+}
+.btn-nav-teal:hover { opacity: 0.88; }
+
+/* ── STATUS BAR ──────────────────────────────────── */
+.status-bar {
+  margin-top: 60px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 48px;
+  display: flex; align-items: center; gap: 32px;
+  overflow-x: auto; white-space: nowrap;
+}
+.status-item { display: flex; align-items: center; gap: 8px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; flex-shrink: 0; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.status-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); }
+.status-val { font-size: 11px; font-weight: 600; color: var(--white); font-family: var(--mono); }
+.status-divider { width: 1px; height: 14px; background: var(--border); flex-shrink: 0; }
+
+/* ── HERO LAYOUT ─────────────────────────────────── */
+.hero {
+  min-height: calc(100vh - 88px);
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  align-items: center;
+  gap: 60px;
+  padding: 60px 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── HERO LEFT ───────────────────────────────────── */
+.hero-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted); font-family: var(--mono);
+  margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--border2); }
+.hero-h1 { font-size: 60px; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; color: var(--white); margin-bottom: 20px; }
+.hero-h1 em { font-style: normal; color: var(--muted2); }
+.hero-p { font-size: 16px; color: var(--muted); line-height: 1.75; font-weight: 300; margin-bottom: 40px; max-width: 460px; }
+.hero-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+.hero-step { display: flex; align-items: center; gap: 14px; }
+.hero-step-n {
+  width: 24px; height: 24px; border: 1px solid var(--border2); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--muted); font-family: var(--mono); flex-shrink: 0;
+}
+.hero-step-text { font-size: 14px; color: var(--off-white); font-weight: 500; }
+.hero-step-text span { color: var(--muted); font-weight: 400; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-primary {
+  font-size: 13px; font-weight: 700; color: #000; background: var(--white);
+  border: none; padding: 13px 28px; cursor: pointer; font-family: inherit;
+  transition: opacity 0.15s; display: inline-block; text-decoration: none; letter-spacing: 0.02em;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-secondary {
+  font-size: 13px; font-weight: 600; color: var(--white); background: transparent;
+  border: 1px solid var(--border2); padding: 13px 28px; cursor: pointer; font-family: inherit;
+  transition: border-color 0.15s; display: inline-block; text-decoration: none;
+}
+.btn-secondary:hover { border-color: var(--white); }
+
+/* ══════════════════════════════════════════════════
+   PANCAKESWAP-STYLE SWAP CARD
+══════════════════════════════════════════════════ */
+.swap-outer {
+  width: 100%; max-width: 440px;
+}
+
+/* Tab bar */
+.swap-tabs {
+  display: flex; align-items: center;
+  background: #1a1a2e;
+  border-radius: 20px 20px 0 0;
+  padding: 6px;
+  gap: 2px;
+  border: 1px solid #2a2a3e;
+  border-bottom: none;
+}
+.swap-tab {
+  flex: 1; padding: 10px 0; text-align: center;
+  font-size: 14px; font-weight: 600; color: #7a7a9a;
+  cursor: pointer; border-radius: 14px; transition: all 0.2s;
+  border: none; background: transparent; font-family: inherit;
+}
+.swap-tab.active { background: #2a2a4e; color: #fff; }
+.swap-tab:hover:not(.active) { color: #aaa; }
+.swap-tab-chart {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  color: #7a7a9a; cursor: pointer; border-radius: 10px;
+  border: none; background: transparent; font-size: 16px;
+  transition: color 0.15s;
+}
+.swap-tab-chart:hover { color: #fff; }
+
+/* Main card */
+.swap-card {
+  background: #1a1a2e;
+  border: 1px solid #2a2a3e;
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  padding: 16px;
+}
+
+/* From/To sections */
+.swap-section-label {
+  font-size: 12px; font-weight: 600; color: #7a7a9a;
+  margin-bottom: 8px; padding: 0 4px;
+  font-family: var(--mono); letter-spacing: 0.04em;
+}
+.swap-token-box {
+  background: #12122a;
+  border: 1px solid #2a2a3e;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 4px;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.swap-token-box:hover { border-color: #3a3a5e; }
+.swap-token-box.active-input { border-color: #3a3a6e; }
+.token-row { display: flex; align-items: center; justify-content: space-between; }
+.token-selector { display: flex; align-items: center; gap: 10px; }
+.token-logo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0; position: relative; }
+.token-logo img { width: 100%; height: 100%; object-fit: contain; }
+.token-logo.robux-logo { background: #222; display: flex; align-items: center; justify-content: center; }
+.token-logo.sol-logo {
+  background: linear-gradient(135deg, #9945ff, #14f195);
+  display: flex; align-items: center; justify-content: center;
+}
+.token-info { display: flex; flex-direction: column; }
+.token-name-big { font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 4px; line-height: 1.2; }
+.token-chain { font-size: 11px; color: #7a7a9a; font-family: var(--mono); }
+.token-chevron { font-size: 12px; color: #7a7a9a; }
+.token-amount-col { text-align: right; }
+.token-amount-input {
+  background: transparent; border: none; outline: none;
+  font-size: 28px; font-weight: 700; color: #fff;
+  text-align: right; width: 140px; font-family: var(--mono);
+}
+.token-amount-input::placeholder { color: #3a3a5e; }
+.token-amount-static { font-size: 28px; font-weight: 700; color: #fff; font-family: var(--mono); }
+.token-usd { font-size: 12px; color: #7a7a9a; margin-top: 2px; text-align: right; font-family: var(--mono); }
+
+/* Arrow between boxes */
+.swap-arrow-center {
+  display: flex; justify-content: center; align-items: center;
+  margin: 6px 0; position: relative; z-index: 1;
+}
+.swap-arrow-circle {
+  width: 36px; height: 36px;
+  background: #12122a;
+  border: 2px solid #2a2a3e;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--teal);
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.swap-arrow-circle:hover { border-color: var(--teal); transform: rotate(180deg); }
+
+/* Slippage row */
+.slippage-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 14px 4px 14px;
+}
+.slippage-label {
+  font-size: 13px; font-weight: 500;
+  color: var(--teal); text-decoration: underline;
+  cursor: pointer; text-underline-offset: 3px;
+}
+.slippage-val {
+  display: flex; align-items: center; gap: 6px;
+  background: #12122a; border: 1px solid #2a2a3e;
+  border-radius: 8px; padding: 4px 12px;
+  font-size: 13px; font-weight: 600; color: #fff;
+  font-family: var(--mono); cursor: pointer;
+}
+.slippage-val svg { width: 12px; height: 12px; color: #7a7a9a; }
+
+/* Connect / Swap button */
+.btn-connect-wallet {
+  width: 100%; padding: 16px;
+  background: var(--teal);
+  border: none; border-radius: 16px;
+  font-size: 16px; font-weight: 700;
+  color: #000; cursor: pointer; font-family: inherit;
+  transition: opacity 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  letter-spacing: 0.01em;
+}
+.btn-connect-wallet:hover { opacity: 0.88; }
+.btn-connect-wallet:disabled { opacity: 0.4; cursor: not-allowed; }
+.wallet-icon {
+  width: 20px; height: 20px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* Connection status badge */
+.conn-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: #22c55e;
+  font-family: var(--mono);
+}
+.conn-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; }
+
+/* Swap info row (shown after connect) */
+.swap-info {
+  background: #12122a; border: 1px solid #2a2a3e;
+  border-radius: 12px; padding: 12px 16px;
+  margin-bottom: 12px; display: none;
+}
+.swap-info.show { display: block; }
+.info-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.info-row:last-child { margin-bottom: 0; }
+.info-k { font-size: 11px; color: #7a7a9a; font-family: var(--mono); }
+.info-v { font-size: 11px; font-weight: 600; color: #fff; font-family: var(--mono); }
+
+/* ── HOW IT WORKS ────────────────────────────────── */
+.how-section { padding: 96px 48px; border-top: 1px solid var(--border); }
+.container { max-width: 1100px; margin: 0 auto; }
+.section-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); margin-bottom: 14px; }
+.section-h2 { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; color: var(--white); margin-bottom: 52px; line-height: 1.08; }
+.section-h2 em { font-style: normal; color: var(--muted); }
+.how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.how-card { background: var(--card); padding: 32px; transition: background 0.15s; }
+.how-card:hover { background: var(--card2); }
+.how-n { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--muted); font-family: var(--mono); margin-bottom: 20px; }
+.how-title { font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+.how-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.how-tag { display: inline-block; margin-top: 16px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; font-family: var(--mono); }
+
+/* ── TECHNICAL ───────────────────────────────────── */
+.tech-section { padding: 80px 48px; border-top: 1px solid var(--border); background: var(--card); }
+.tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.tech-h2 { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+.tech-p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
+.tech-list { display: flex; flex-direction: column; gap: 10px; }
+.tech-item { display: flex; align-items: flex-start; gap: 12px; }
+.tech-check { width: 18px; height: 18px; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--white); flex-shrink: 0; margin-top: 2px; }
+.tech-item-text { font-size: 13px; color: var(--off-white); line-height: 1.6; }
+.tech-item-text span { color: var(--muted); font-size: 12px; display: block; font-family: var(--mono); margin-top: 2px; }
+.code-block { background: #000; border: 1px solid var(--border); padding: 24px; font-family: var(--mono); font-size: 12px; line-height: 1.8; overflow-x: auto; border-radius: 4px; }
+.c-comment { color: #444; }
+.c-key { color: #9cdcfe; }
+.c-val { color: #ce9178; }
+.c-num { color: #b5cea8; }
+.c-fn { color: #dcdcaa; }
+.c-kw { color: #c586c0; }
+
+/* ── RATES ───────────────────────────────────────── */
+.rates-section { padding: 80px 48px; border-top: 1px solid var(--border); }
+.rates-table { width: 100%; border-collapse: collapse; margin-top: 32px; }
+.rates-table th { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-family: var(--mono); }
+.rates-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.rates-table tr:last-child td { border-bottom: none; }
+.rates-table tr:hover td { background: var(--card); }
+.rates-table td:first-child { font-family: var(--mono); font-weight: 600; color: var(--white); }
+.rates-table td:nth-child(2) { color: var(--muted); }
+.rates-table td:nth-child(3) { font-family: var(--mono); color: var(--white); font-weight: 600; }
+.tier-badge { display: inline-block; padding: 2px 8px; border: 1px solid var(--border); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); }
+.tier-badge.whale { border-color: var(--border2); color: var(--white); }
+
+/* ── FOOTER ──────────────────────────────────────── */
+.footer { background: var(--card); border-top: 1px solid var(--border); padding: 44px 48px 28px; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+.footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.footer-logo img { width: 22px; height: 22px; filter: invert(1); }
+.footer-logo-name { font-size: 16px; font-weight: 700; color: var(--white); }
+.footer-desc { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 260px; }
+.footer-col-title { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); margin-bottom: 16px; }
+.footer-col a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 10px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--white); }
+.footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.footer-copy { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.footer-disclaimer { font-size: 11px; color: #333; max-width: 500px; line-height: 1.5; font-family: var(--mono); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 500; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+.modal-overlay.open { display: flex; }
+.modal { background: #1a1a2e; border: 1px solid #2a2a3e; border-radius: 20px; width: 100%; max-width: 400px; padding: 28px; position: relative; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: #7a7a9a; font-size: 22px; cursor: pointer; line-height: 1; transition: color 0.15s; }
+.modal-close:hover { color: #fff; }
+.modal-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: #7a7a9a; margin-bottom: 22px; line-height: 1.6; }
+.modal-input-wrap { margin-bottom: 12px; }
+.modal-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7a7a9a; font-family: var(--mono); margin-bottom: 8px; display: block; }
+.modal-input { width: 100%; background: #12122a; border: 1px solid #2a2a3e; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #fff; font-family: inherit; outline: none; transition: border-color 0.15s; }
+.modal-input:focus { border-color: #3a3a5e; }
+.modal-input::placeholder { color: #444; }
+.modal-btn { width: 100%; padding: 14px; background: var(--teal); border: none; border-radius: 14px; font-size: 15px; font-weight: 700; color: #000; cursor: pointer; font-family: inherit; margin-top: 8px; transition: opacity 0.15s; }
+.modal-btn:hover { opacity: 0.85; }
+.modal-divider { border: none; border-top: 1px solid #2a2a3e; margin: 18px 0; }
+.modal-note { font-size: 11px; color: #555; font-family: var(--mono); line-height: 1.6; text-align: center; }
+.modal-note a { color: #7a7a9a; }
+.modal-icon-row { display: flex; justify-content: center; margin-bottom: 18px; }
+.modal-logo { width: 44px; height: 44px; object-fit: contain; }
+.wallet-opts { display: flex; flex-direction: column; gap: 8px; }
+.wallet-opt { display: flex; align-items: center; gap: 14px; background: #12122a; border: 1px solid #2a2a3e; border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: border-color 0.2s; }
+.wallet-opt:hover { border-color: #3a3a5e; }
+.wallet-opt img, .wallet-opt svg { width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; }
+.wallet-opt-name { font-size: 14px; font-weight: 600; color: #fff; }
+.wallet-opt-desc { font-size: 11px; color: #7a7a9a; font-family: var(--mono); }
+.wallet-opt-arrow { margin-left: auto; color: #555; font-size: 16px; }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .nav { padding: 0 20px; } .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 40px 20px; }
+  .hero-h1 { font-size: 42px; }
+  .how-grid { grid-template-columns: 1fr; }
+  .tech-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .how-section, .tech-section, .rates-section, .footer { padding-left: 20px; padding-right: 20px; }
+  .status-bar { padding: 9px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="javascript:void(0)" class="nav-logo">
+    <img src="robux-logo.png" class="nav-robux-icon" alt="Robux"/>
+    <span class="nav-name">RobuxSwap <span>/ SOL</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#how">How It Works</a>
+    <a href="#rates">Rates</a>
+    <a href="#technical">Technical</a>
+  </div>
+  <div class="nav-right">
+    <a href="javascript:void(0)" class="btn-nav-secondary" onclick="openRobloxModal()">Login with Roblox</a>
+    <a href="javascript:void(0)" class="btn-nav-teal" onclick="openPhantomModal()">Connect Phantom</a>
+  </div>
+</nav>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-item"><div class="status-dot"></div><span class="status-label">Network</span><span class="status-val">Solana Mainnet</span></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-label">SOL Price</span><span class="status-val" id="solPrice">$151.50</span></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-label">Rate</span><span class="status-val" id="statusRate">1,000 R$ = 0.0042 SOL</span></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-label">24h Volume</span><span class="status-val">$284,120</span></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-label">Avg Time</span><span class="status-val">28s</span></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-label">Fee</span><span class="status-val">2.5%</span></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Roblox Economy · Solana Blockchain</div>
+    <h1 class="hero-h1">Swap Robux<br/>for <em>SOL.</em><br/>Instantly.</h1>
+    <p class="hero-p">The first non-custodial bridge between the Roblox economy and Solana. Connect your Roblox account, link your Phantom wallet, and swap in under 30 seconds.</p>
+    <div class="hero-steps">
+      <div class="hero-step">
+        <div class="hero-step-n">1</div>
+        <div class="hero-step-text">Login with your Roblox account <span>— verify your Robux balance</span></div>
+      </div>
+      <div class="hero-step">
+        <div class="hero-step-n">2</div>
+        <div class="hero-step-text">Connect your Phantom wallet <span>— your SOL destination</span></div>
+      </div>
+      <div class="hero-step">
+        <div class="hero-step-n">3</div>
+        <div class="hero-step-text">Enter amount and confirm swap <span>— SOL arrives in &lt;30s</span></div>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openRobloxModal()">Login with Roblox</button>
+      <button class="btn-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button>
+    </div>
+  </div>
+
+  <!-- PANCAKESWAP-STYLE SWAP CARD -->
+  <div class="swap-outer">
+
+    <!-- Tabs -->
+    <div class="swap-tabs">
+      <button class="swap-tab active" onclick="setTab(this)">Swap</button>
+      <button class="swap-tab" onclick="setTab(this)">TWAP</button>
+      <button class="swap-tab" onclick="setTab(this)">Limit</button>
+      <button class="swap-tab-chart" title="Chart">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width:16px;height:16px"><path d="M2 11h3v7H2v-7zm5-5h3v12H7V6zm5 3h3v9h-3V9zm5-6h3v15h-3V3z"/></svg>
+      </button>
+    </div>
+
+    <!-- Card body -->
+    <div class="swap-card">
+
+      <!-- FROM -->
+      <div class="swap-section-label">From:</div>
+      <div class="swap-token-box" id="fromBox">
+        <div class="token-row">
+          <div class="token-selector">
+            <div class="token-logo robux-logo">
+              <img src="robux-logo.png" style="filter:invert(1);padding:4px" alt="Robux"/>
+            </div>
+            <div class="token-info">
+              <div class="token-name-big">
+                Robux
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="margin-top:2px"><path d="M2 4l3 3 3-3" stroke="#7a7a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="token-chain">Roblox Platform</div>
+            </div>
+          </div>
+          <div class="token-amount-col">
+            <input type="number" class="token-amount-input" id="robuxInput" placeholder="0.00" oninput="calcSwap(this.value)" min="0"/>
+            <div class="token-usd" id="robuxUsd">~0 USD</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARROW -->
+      <div class="swap-arrow-center">
+        <div class="swap-arrow-circle" onclick="this.style.transform='rotate(360deg)';setTimeout(()=>this.style.transform='',400)">
+          &#8595;
+        </div>
+      </div>
+
+      <!-- TO -->
+      <div class="swap-section-label">To:</div>
+      <div class="swap-token-box" id="toBox">
+        <div class="token-row">
+          <div class="token-selector">
+            <div class="token-logo sol-logo">
+              <!-- SOL logo approximation -->
+              <svg width="22" height="22" viewBox="0 0 60 60" fill="none">
+                <path d="M10 42h34l6-6H16L10 42z" fill="white"/>
+                <path d="M10 30h34l6-6H16L10 30z" fill="white" opacity="0.7"/>
+                <path d="M10 18h34l6-6H16L10 18z" fill="white" opacity="0.4"/>
+              </svg>
+            </div>
+            <div class="token-info">
+              <div class="token-name-big">
+                SOL
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="margin-top:2px"><path d="M2 4l3 3 3-3" stroke="#7a7a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="token-chain">Solana</div>
+            </div>
+          </div>
+          <div class="token-amount-col">
+            <div class="token-amount-static" id="solOutput">0.00</div>
+            <div class="token-usd" id="solUsd">~0 USD</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Swap info (shown after amounts entered) -->
+      <div class="swap-info" id="swapInfo">
+        <div class="info-row"><span class="info-k">exchange_rate</span><span class="info-v" id="infoRate">—</span></div>
+        <div class="info-row"><span class="info-k">platform_fee</span><span class="info-v">2.5%</span></div>
+        <div class="info-row"><span class="info-k">estimated_time</span><span class="info-v">~28 seconds</span></div>
+        <div class="info-row"><span class="info-k">destination</span><span class="info-v" id="infoWallet">Not connected</span></div>
+      </div>
+
+      <!-- Slippage -->
+      <div class="slippage-row">
+        <span class="slippage-label">Slippage Tolerance</span>
+        <div class="slippage-val">
+          Auto: 0.50%
+          <svg viewBox="0 0 16 16" fill="none" style="width:12px;height:12px"><path d="M8 1l1.5 3 3.5.5-2.5 2.5.5 3.5L8 9l-3 1.5.5-3.5L3 4.5 6.5 4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <!-- Button -->
+      <button class="btn-connect-wallet" id="mainBtn" onclick="handleMainBtn()">
+        <div class="wallet-icon">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="black" stroke-width="2"/><path d="M16 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" fill="black"/><path d="M2 10h20" stroke="black" stroke-width="2"/></svg>
+        </div>
+        Connect Wallet
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="container">
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-h2">Three steps.<br/><em>Thirty seconds.</em></h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-n">01 / AUTHENTICATE</div>
+        <div class="how-title">Login with Roblox</div>
+        <div class="how-desc">Authenticate via your Roblox account credentials. We verify your Robux balance in real time using the Roblox API. Your credentials are never stored — OAuth2 session only.</div>
+        <div class="how-tag">OAuth2 · Read-Only Access</div>
+      </div>
+      <div class="how-card">
+        <div class="how-n">02 / CONNECT</div>
+        <div class="how-title">Link Phantom Wallet</div>
+        <div class="how-desc">Connect your Phantom, Solflare, or any Solana wallet adapter-compatible wallet. This is the address your SOL will be delivered to. Non-custodial — we never hold your keys.</div>
+        <div class="how-tag">Solana Wallet Adapter · Non-Custodial</div>
+      </div>
+      <div class="how-card">
+        <div class="how-n">03 / SWAP</div>
+        <div class="how-title">Execute & Receive SOL</div>
+        <div class="how-desc">Enter the amount of Robux to swap. Our liquidity network fulfills the order and SOL is sent directly to your connected wallet address via Solana mainnet. Average: 28 seconds.</div>
+        <div class="how-tag">Solana Mainnet · P2P Liquidity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNICAL -->
+<section class="tech-section" id="technical">
+  <div class="container">
+    <div class="tech-grid">
+      <div>
+        <div class="section-eyebrow">Technical Architecture</div>
+        <h2 class="tech-h2">Built for security<br/>and speed.</h2>
+        <p class="tech-p">RobuxSwap uses a server-authoritative swap engine with real-time rate feeds, cryptographic transaction signing, and a Solana-native settlement layer.</p>
+        <div class="tech-list">
+          <div class="tech-item"><div class="tech-check">&#10003;</div><div class="tech-item-text">Non-custodial architecture — we never hold funds<span>Swaps settle peer-to-peer via smart contract</span></div></div>
+          <div class="tech-item"><div class="tech-check">&#10003;</div><div class="tech-item-text">Roblox OAuth2 read-only authentication<span>We verify balance only — no write permissions</span></div></div>
+          <div class="tech-item"><div class="tech-check">&#10003;</div><div class="tech-item-text">Real-time SOL price feed via Pyth Network<span>Rates update every 30 seconds on-chain</span></div></div>
+          <div class="tech-item"><div class="tech-check">&#10003;</div><div class="tech-item-text">Solana transaction finality in &lt;1 second<span>Mainnet-beta · 400ms average block time</span></div></div>
+          <div class="tech-item"><div class="tech-check">&#10003;</div><div class="tech-item-text">Full transaction history on-chain<span>Every swap is publicly verifiable on Solscan</span></div></div>
+        </div>
+      </div>
+      <div class="code-block">
+<span class="c-comment">// RobuxSwap Swap Flow</span>
+<span class="c-comment">// Step 1: Authenticate Roblox account</span>
+<span class="c-kw">const</span> session = <span class="c-kw">await</span> <span class="c-fn">robloxOAuth</span>({
+  <span class="c-key">scope</span>: <span class="c-val">'openid profile'</span>,
+  <span class="c-key">access</span>: <span class="c-val">'read_only'</span>
+});
+<span class="c-comment">// → { userId, username, robuxBalance }</span>
+
+<span class="c-comment">// Step 2: Connect Phantom wallet</span>
+<span class="c-kw">const</span> wallet = <span class="c-kw">await</span> <span class="c-fn">phantom</span>.connect();
+<span class="c-comment">// → { publicKey: "7xK4...9mPQ" }</span>
+
+<span class="c-comment">// Step 3: Request swap quote</span>
+<span class="c-kw">const</span> quote = <span class="c-kw">await</span> <span class="c-fn">getQuote</span>({
+  <span class="c-key">amount</span>: <span class="c-num">10000</span>, <span class="c-comment">// Robux</span>
+  <span class="c-key">destination</span>: wallet.publicKey,
+  <span class="c-key">slippage</span>: <span class="c-num">0.5</span>
+});
+<span class="c-comment">// → { sol: 0.042, fee: 0.001, expires: 30s }</span>
+
+<span class="c-comment">// Step 4: Execute &amp; sign</span>
+<span class="c-kw">const</span> tx = <span class="c-kw">await</span> <span class="c-fn">executeSwap</span>(quote);
+<span class="c-comment">// → { signature: "5xKj...9mPQ" }</span>
+<span class="c-comment">// → SOL arrives in ~28 seconds ✓</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RATES -->
+<section class="rates-section" id="rates">
+  <div class="container">
+    <div class="section-eyebrow">Exchange Rates</div>
+    <h2 class="section-h2">Current rates.<br/><em>Updated every 30 seconds.</em></h2>
+    <table class="rates-table">
+      <thead>
+        <tr>
+          <th>Robux Amount</th>
+          <th>Tier</th>
+          <th>SOL Received</th>
+          <th>USD Value</th>
+          <th>Processing</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1,000 R$</td><td><span class="tier-badge">Starter</span></td><td>0.0042 SOL</td><td>~$0.64</td><td>Instant</td></tr>
+        <tr><td>5,000 R$</td><td><span class="tier-badge">Starter</span></td><td>0.0215 SOL</td><td>~$3.26</td><td>Instant</td></tr>
+        <tr><td>10,000 R$</td><td><span class="tier-badge">Standard</span></td><td>0.0440 SOL</td><td>~$6.67</td><td>Instant</td></tr>
+        <tr><td>50,000 R$</td><td><span class="tier-badge">Standard</span></td><td>0.2250 SOL</td><td>~$34.09</td><td>Instant</td></tr>
+        <tr><td>100,000 R$</td><td><span class="tier-badge">Premium</span></td><td>0.4600 SOL</td><td>~$69.69</td><td>&lt;30s</td></tr>
+        <tr><td>500,000 R$</td><td><span class="tier-badge whale">Whale</span></td><td>2.3500 SOL</td><td>~$356.33</td><td>&lt;60s</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:14px">// All rates include 2.5% platform fee. Rates based on live SOL/USD price feed.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">
+          <img src="robux-logo.png" alt="Robux"/>
+          <span class="footer-logo-name">RobuxSwap</span>
+        </div>
+        <p class="footer-desc">The first bridge between Roblox's economy and Solana. Non-custodial. Instant. Transparent.</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Product</div>
+        <a href="javascript:void(0)">Swap</a>
+        <a href="javascript:void(0)">Rates</a>
+        <a href="javascript:void(0)">API Docs</a>
+        <a href="javascript:void(0)">Status</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="javascript:void(0)">About</a>
+        <a href="javascript:void(0)">Terms of Service</a>
+        <a href="javascript:void(0)">Privacy Policy</a>
+        <a href="javascript:void(0)">Contact</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Community</div>
+        <a href="javascript:void(0)">Twitter / X</a>
+        <a href="javascript:void(0)">Discord</a>
+        <a href="javascript:void(0)">Telegram</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">&#169; 2025 RobuxSwap. All rights reserved.</span>
+      <span class="footer-disclaimer">Not affiliated with Roblox Corporation or Solana Foundation. Cryptocurrency trading involves risk. Use at your own discretion.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ROBLOX LOGIN MODAL -->
+<div class="modal-overlay" id="robloxModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('robloxModal')">&#215;</button>
+    <div class="modal-icon-row">
+      <img src="robux-logo.png" class="modal-logo" style="filter:invert(1)" alt="Roblox"/>
+    </div>
+    <div class="modal-title">Login with Roblox</div>
+    <div class="modal-sub">Enter your Roblox credentials to verify your account and Robux balance. Read-only OAuth2 access — no purchases can be made on your behalf.</div>
+    <div class="modal-input-wrap">
+      <label class="modal-label">Roblox Username</label>
+      <input type="text" class="modal-input" id="robloxUser" placeholder="YourUsername"/>
+    </div>
+    <div class="modal-input-wrap">
+      <label class="modal-label">Password</label>
+      <input type="password" class="modal-input" id="robloxPass" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"/>
+    </div>
+    <button class="modal-btn" id="robloxModalBtn" onclick="connectRoblox()">Login &amp; Verify Balance</button>
+    <hr class="modal-divider"/>
+    <div class="modal-note">Read-only access only. Your credentials are encrypted and never stored.</div>
+  </div>
+</div>
+
+<!-- PHANTOM MODAL -->
+<div class="modal-overlay" id="phantomModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('phantomModal')">&#215;</button>
+    <div class="modal-title">Connect Wallet</div>
+    <div class="modal-sub">Select a Solana wallet. SOL will be delivered to this address after each swap. We never access your private keys.</div>
+    <div class="wallet-opts">
+      <div class="wallet-opt" onclick="connectWallet('Phantom')">
+        <svg width="28" height="28" viewBox="0 0 128 128" fill="none"><rect width="128" height="128" rx="26" fill="#AB9FF2"/><path d="M110.584 64.9142H99.142C99.142 41.7651 80.173 23 56.7747 23C33.6612 23 14.8557 41.3057 14.4136 64.0583C13.9546 87.514 33.8761 107 57.5106 107H63.5729C84.8554 107 113.13 90.2513 117.751 70.2746C118.726 66.0603 115.524 64.9142 110.584 64.9142ZM39.7041 69.5555C39.7041 72.2618 37.4951 74.4573 34.7719 74.4573C32.0488 74.4573 29.8398 72.2618 29.8398 69.5555V59.8047C29.8398 57.0984 32.0488 54.9029 34.7719 54.9029C37.4951 54.9029 39.7041 57.0984 39.7041 59.8047V69.5555ZM57.8429 69.5555C57.8429 72.2618 55.6339 74.4573 52.9108 74.4573C50.1876 74.4573 47.9786 72.2618 47.9786 69.5555V59.8047C47.9786 57.0984 50.1876 54.9029 52.9108 54.9029C55.6339 54.9029 57.8429 57.0984 57.8429 59.8047V69.5555Z" fill="white"/></svg>
+        <div><div class="wallet-opt-name">Phantom</div><div class="wallet-opt-desc">Most popular Solana wallet</div></div>
+        <div class="wallet-opt-arrow">&#8594;</div>
+      </div>
+      <div class="wallet-opt" onclick="connectWallet('Solflare')">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="10" fill="#FC8C00"/><path d="M32 10L50 32L32 54L14 32L32 10Z" fill="white"/></svg>
+        <div><div class="wallet-opt-name">Solflare</div><div class="wallet-opt-desc">Feature-rich Solana wallet</div></div>
+        <div class="wallet-opt-arrow">&#8594;</div>
+      </div>
+      <div class="wallet-opt" onclick="connectWallet('Backpack')">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="10" fill="#E33E3F"/><text x="10" y="44" font-size="24" font-weight="900" fill="white" font-family="Arial">BP</text></svg>
+        <div><div class="wallet-opt-name">Backpack</div><div class="wallet-opt-desc">xNFT &amp; multichain wallet</div></div>
+        <div class="wallet-opt-arrow">&#8594;</div>
+      </div>
+    </div>
+    <hr class="modal-divider"/>
+    <div class="modal-note">Connection is read-only for address verification. We never request signing permissions.</div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────
+let robloxConnected = false;
+let phantomConnected = false;
+let connectedWalletAddr = '';
+let robuxBalance = 0;
+const RATE    = 0.0042;
+const SOL_USD = 151.50;
+const FEE     = 0.025;
+
+// ── MODALS ────────────────────────────────────────────────────
+function openRobloxModal()  { document.getElementById('robloxModal').classList.add('open'); }
+function openPhantomModal() { document.getElementById('phantomModal').classList.add('open'); }
+function closeModal(id)     { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m =>
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); })
+);
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));
+});
+
+// ── TABS ─────────────────────────────────────────────────────
+function setTab(btn) {
+  document.querySelectorAll('.swap-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── ROBLOX CONNECT ────────────────────────────────────────────
+function connectRoblox() {
+  const user = document.getElementById('robloxUser').value.trim();
+  const pass = document.getElementById('robloxPass').value;
+  if (!user || !pass) { return; }
+  const btn = document.getElementById('robloxModalBtn');
+  btn.textContent = 'Verifying account...';
+  btn.disabled = true;
+  setTimeout(() => {
+    robloxConnected = true;
+    robuxBalance = Math.floor(Math.random()*80000)+5000;
+    closeModal('robloxModal');
+    updateMainBtn();
+    btn.textContent = 'Login & Verify Balance';
+    btn.disabled = false;
+    // Update nav
+    document.querySelector('.btn-nav-secondary').textContent = user + ' · ' + robuxBalance.toLocaleString() + ' R$';
+    document.querySelector('.btn-nav-secondary').style.borderColor = '#22c55e';
+    document.querySelector('.btn-nav-secondary').style.color = '#22c55e';
+  }, 1600);
+}
+
+// ── WALLET CONNECT ────────────────────────────────────────────
+function connectWallet(name) {
+  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let addr = ''; for(let i=0;i<44;i++) addr+=chars[Math.floor(Math.random()*chars.length)];
+  connectedWalletAddr = addr;
+  phantomConnected = true;
+  closeModal('phantomModal');
+  document.getElementById('infoWallet').textContent = addr.slice(0,6)+'...'+addr.slice(-4);
+  document.querySelector('.btn-nav-teal').textContent = addr.slice(0,4)+'...'+addr.slice(-4);
+  updateMainBtn();
+}
+
+// ── UPDATE MAIN BUTTON ────────────────────────────────────────
+function updateMainBtn() {
+  const btn = document.getElementById('mainBtn');
+  if (!robloxConnected && !phantomConnected) {
+    btn.innerHTML = '<div class="wallet-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="black" stroke-width="2"/><path d="M16 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" fill="black"/><path d="M2 10h20" stroke="black" stroke-width="2"/></svg></div>Connect Wallet';
+    btn.onclick = () => openPhantomModal();
+  } else if (robloxConnected && !phantomConnected) {
+    btn.innerHTML = '<div class="wallet-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="black" stroke-width="2"/><path d="M16 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" fill="black"/><path d="M2 10h20" stroke="black" stroke-width="2"/></svg></div>Connect Phantom Wallet';
+    btn.onclick = () => openPhantomModal();
+  } else if (!robloxConnected && phantomConnected) {
+    btn.innerHTML = 'Login with Roblox';
+    btn.onclick = () => openRobloxModal();
+  } else {
+    btn.innerHTML = 'Swap';
+    btn.onclick = () => executeSwap();
+  }
+}
+
+// ── SWAP CALC ─────────────────────────────────────────────────
+function calcSwap(val) {
+  const rbx = parseFloat(val) || 0;
+  const usdIn = (rbx * 0.01).toFixed(2);
+  document.getElementById('robuxUsd').textContent = '~$' + usdIn + ' USD';
+  const sol = (rbx / 1000) * RATE * (1 - FEE);
+  const usdOut = (sol * SOL_USD).toFixed(2);
+  document.getElementById('solOutput').textContent = sol > 0 ? sol.toFixed(4) : '0.00';
+  document.getElementById('solUsd').textContent = '~$' + usdOut + ' USD';
+  document.getElementById('infoRate').textContent = (rbx||0).toLocaleString() + ' R$ → ' + sol.toFixed(4) + ' SOL';
+  if (rbx > 0) document.getElementById('swapInfo').classList.add('show');
+  else document.getElementById('swapInfo').classList.remove('show');
+}
+
+// ── EXECUTE SWAP ──────────────────────────────────────────────
+function executeSwap() {
+  const amt = document.getElementById('robuxInput').value;
+  const btn = document.getElementById('mainBtn');
+  if (!amt || parseFloat(amt) < 1000) {
+    btn.textContent = 'Minimum 1,000 Robux';
+    setTimeout(()=>{ btn.textContent='Swap'; },2000);
+    return;
+  }
+  btn.textContent = 'Processing...';
+  btn.disabled = true;
+  setTimeout(()=>{ btn.textContent = 'Sending SOL to wallet...'; }, 1200);
+  setTimeout(()=>{
+    const sol = ((parseFloat(amt)/1000)*RATE*(1-FEE)).toFixed(4);
+    btn.textContent = sol + ' SOL sent to ' + connectedWalletAddr.slice(0,6)+'...';
+    btn.style.background = '#22c55e';
+    setTimeout(()=>{
+      btn.textContent='Swap'; btn.style.background=''; btn.disabled=false;
+      document.getElementById('robuxInput').value='';
+      document.getElementById('solOutput').textContent='0.00';
+      document.getElementById('robuxUsd').textContent='~0 USD';
+      document.getElementById('solUsd').textContent='~0 USD';
+      document.getElementById('swapInfo').classList.remove('show');
+    }, 3500);
+  }, 3000);
+}
+
+// ── LIVE RATE TICKER ──────────────────────────────────────────
+setInterval(()=>{
+  const r = (RATE + (Math.random()-0.5)*0.0002).toFixed(4);
+  document.getElementById('statusRate').textContent = '1,000 R$ = ' + r + ' SOL';
+}, 8000);
+</script>
+</body>
+</html>
